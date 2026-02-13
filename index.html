@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FixMyData Adept</title>
+  <style>
+    :root{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+
+      --blue: #2563eb;
+      --blue-2: #60a5fa;
+      --orange: #f97316;
+      --yellow: #f59e0b;
+
+      --pageBg:
+        radial-gradient(900px 500px at 10% 10%, rgba(37, 99, 235, .10), transparent 60%),
+        radial-gradient(800px 500px at 85% 15%, rgba(249, 115, 22, .10), transparent 60%),
+        radial-gradient(900px 600px at 30% 95%, rgba(245, 158, 11, .10), transparent 60%),
+        #f8fafc;
+
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: rgba(17, 24, 39, .12);
+
+      --card: rgba(255,255,255,.82);
+      --cardSolid: #ffffff;
+
+      --outBoxBg: rgba(245, 158, 11, .14);
+      --outBoxBorder: rgba(245, 158, 11, .28);
+      --outBoxShadow: rgba(245, 158, 11, .16);
+
+      --inputBg: rgba(255,255,255,.9);
+      --inputBg2: rgba(255,255,255,.92);
+      --theadBg: rgba(255,255,255,.95);
+
+      --pillBg: rgba(255,255,255,.95);
+      --pillBorder: rgba(17,24,39,.12);
+
+      --shadow1: rgba(17,24,39,.08);
+      --shadow2: rgba(17,24,39,.06);
+      --shadow3: rgba(17,24,39,.07);
+
+      --swingDeg: 1.8deg;
+      --swingLift: -2px;
+    }
+
+    [data-theme="dark"]{
+      --pageBg: #000000;
+      --ink: #ffffff;
+      --muted: rgba(255,255,255,.78);
+      --line: rgba(255,255,255,.14);
+
+      --card: rgba(15,15,15,.95);
+      --cardSolid: rgba(15,15,15,.98);
+
+      --outBoxBg: rgba(245, 158, 11, .18);
+      --outBoxBorder: rgba(245, 158, 11, .32);
+      --outBoxShadow: rgba(245, 158, 11, .20);
+
+      --inputBg: rgba(12,12,12,.98);
+      --inputBg2: rgba(12,12,12,.98);
+      --theadBg: rgba(12,12,12,.98);
+
+      --pillBg: rgba(20,20,20,.98);
+      --pillBorder: rgba(255,255,255,.14);
+
+      --shadow1: rgba(0,0,0,.75);
+      --shadow2: rgba(0,0,0,.60);
+      --shadow3: rgba(0,0,0,.65);
+    }
+
+    html, body, #app { height: 100%; }
+    body { min-height: 100vh; }
+
+    body{
+      margin: 0;
+      padding: 24px;
+      color: var(--ink);
+      background: var(--pageBg);
+    }
+
+    .page { max-width: 1400px; width: 100%; margin: 0 auto; }
+
+    .headerRow{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      margin: 0 0 6px;
+    }
+    .headerIcon{
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, .14), rgba(249, 115, 22, .12), rgba(245, 158, 11, .12)),
+        var(--cardSolid);
+      display:grid;
+      place-items:center;
+      box-shadow: 0 18px 40px var(--shadow2);
+      flex: 0 0 auto;
+    }
+    .headerIcon svg{ width: 22px; height: 22px; opacity: .95; color: var(--blue); }
+
+    h1 { margin: 0; font-size: 22px; letter-spacing: .2px; font-weight: 800; }
+    p { margin: 0 0 16px; color: var(--muted); }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 18px 40px var(--shadow1);
+      backdrop-filter: blur(10px);
+    }
+
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+    button{
+      border: 1px solid var(--line);
+      background: var(--inputBg2);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--ink);
+      box-shadow: 0 10px 24px var(--shadow2);
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    button:hover{ transform: translateY(-1px); }
+    button:active{ transform: translateY(0px); }
+    button:disabled { opacity: .55; cursor: not-allowed; transform:none; box-shadow:none; }
+
+    button.primary{
+      border-color: rgba(37, 99, 235, .35);
+      background: linear-gradient(135deg, rgba(37,99,235,.95), rgba(96,165,250,.95));
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(37,99,235,.22);
+    }
+
+    input[type="file"]{ display:none; }
+
+    textarea{
+      width: 100%;
+      min-height: 160px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      box-sizing: border-box;
+      background: var(--inputBg);
+      color: var(--ink);
+      outline: none;
+      transition: box-shadow .15s ease, border-color .15s ease;
+    }
+    textarea:focus{
+      border-color: rgba(37,99,235,.55);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.18);
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+    .small { font-size: 12px; color: var(--muted); }
+
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1000px){ .grid2{ grid-template-columns:1fr; } }
+
+    .stats{
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 900px){ .stats{ grid-template-columns: repeat(2, 1fr); } }
+
+    @keyframes swing {
+      0%   { transform: translateY(0) rotate(0); }
+      20%  { transform: translateY(var(--swingLift)) rotate(calc(var(--swingDeg) * -1)); }
+      50%  { transform: translateY(var(--swingLift)) rotate(var(--swingDeg)); }
+      80%  { transform: translateY(var(--swingLift)) rotate(calc(var(--swingDeg) * -0.6)); }
+      100% { transform: translateY(0) rotate(0); }
+    }
+
+    /* Output Preview stats: match table font sizing */
+    .stat{
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 12px;
+      background: var(--cardSolid);
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 12px;
+      transform-origin: 50% 0%;
+      will-change: transform;
+      text-align: center;
+      box-shadow:
+        0 18px 0 rgba(0,0,0,.05),
+        0 22px 40px rgba(17,24,39,.22),
+        0 10px 18px rgba(17,24,39,.10);
+    }
+    [data-theme="dark"] .stat{
+      background: rgba(15,15,15,.98);
+      box-shadow:
+        0 18px 0 rgba(255,255,255,.03),
+        0 22px 40px rgba(0,0,0,.65),
+        0 10px 18px rgba(0,0,0,.35);
+    }
+    .stat:hover{ animation: swing .55s ease-in-out; }
+
+    .statValue{
+      display:block;
+      font-size: 12px;
+      margin-top: 6px;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .substats{
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      background: var(--cardSolid);
+      box-shadow: 0 10px 24px var(--shadow2);
+    }
+    .substats h3{
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .2px;
+      color: var(--ink);
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      text-transform: none;
+    }
+    .dot{
+      width: 10px; height: 10px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--blue), var(--orange), var(--yellow));
+      box-shadow: 0 6px 16px rgba(249,115,22,.18);
+    }
+
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 900px){ .kpis{ grid-template-columns: 1fr; } }
+
+    .kpi{
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px;
+      background: var(--cardSolid);
+      box-shadow: 0 10px 22px var(--shadow2);
+    }
+    [data-theme="dark"] .kpi{ background: rgba(15,15,15,.98); }
+
+    .kpi .label{ font-size: 12px; font-weight: 500; color: var(--ink); }
+    .kpi .value{ font-size: 18px; font-weight: 500; margin-top: 2px; }
+    .kpi .note{ font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.25; }
+
+    table{ width: 100%; border-collapse: collapse; }
+    th, td{ border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: left; vertical-align: top; }
+    th{
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      white-space: nowrap;
+      background: var(--theadBg);
+    }
+
+    td.nameCol, td.phoneCol, td.countryCol{ font-size: 12px; }
+    th.nameCol, th.phoneCol, th.countryCol{ font-size: 11px; }
+
+    .pill{
+      display:inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--pillBorder);
+      background: var(--pillBg);
+      box-shadow: 0 6px 16px var(--shadow2);
+      white-space: nowrap;
+    }
+    .ok{ border-color: rgba(37,99,235,.35); background: rgba(37,99,235,.18); }
+    .bad{ border-color: rgba(249,115,22,.40); background: rgba(249,115,22,.20); }
+    .info{ border-color: rgba(96,165,250,.35); background: rgba(96,165,250,.18); }
+
+    .footer{ margin-top: 14px; display:flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+    .tableWrap{
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: auto;
+      max-height: 52vh;
+      background: var(--cardSolid);
+      box-shadow: 0 12px 28px var(--shadow3);
+    }
+
+    td, th{ max-width: 360px; }
+    td{ word-break: break-word; overflow-wrap: anywhere; }
+    thead th{ position: sticky; top: 0; z-index: 1; }
+
+    /* Auth + Theme */
+    .authFixed{
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .topControls{ display:flex; gap: 10px; align-items: center; justify-content: flex-end; }
+
+    .authTopBtn{
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--line);
+      background: var(--inputBg2);
+      padding: 8px 10px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px var(--shadow2);
+      backdrop-filter: blur(10px);
+    }
+    .avatar{
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 12px;
+      background: linear-gradient(135deg, rgba(37,99,235,.12), rgba(249,115,22,.10), rgba(245,158,11,.10));
+      color: var(--ink);
+      user-select: none;
+    }
+    .avatar svg { width: 18px; height: 18px; opacity: .95; color: var(--blue); }
+    .authLabel{ font-size: 12px; font-weight: 900; color: var(--ink); user-select: none; white-space: nowrap; }
+
+    .authDropdown{
+      width: 360px;
+      max-width: calc(100vw - 40px);
+      background: var(--cardSolid);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 20px 50px var(--shadow1);
+      display: none;
+      backdrop-filter: blur(14px);
+    }
+    .authDropdown.open { display:block; }
+
+    .tabs{ display:flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .tabBtn{
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--inputBg2);
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px var(--shadow2);
+    }
+    .tabBtn.active{
+      border-color: rgba(37,99,235,.35);
+      background: linear-gradient(135deg, rgba(37,99,235,.95), rgba(96,165,250,.95));
+      color:#fff;
+    }
+    .divider{ height:1px; background: var(--line); margin: 10px 0; }
+
+    .field{ display:flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+    .field label{ font-size: 12px; color: var(--muted); font-weight: 900; }
+    .field input{
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 13px;
+      outline: none;
+      background: var(--inputBg2);
+      color: var(--ink);
+    }
+
+    .authMsg{ margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .authMsg.error{ color:#ff7b7b; }
+    .authMsg.ok{ color:#7dffb2; }
+    .authActionsRow{ display:flex; gap: 10px; align-items:center; flex-wrap: wrap; margin-top: 6px; }
+  </style>
+</head>
+
+<body>
+  <div id="app" data-theme="light">
+    <div class="authFixed">
+      <div class="topControls">
+        <button id="themeBtn" type="button" title="Toggle theme">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeText">Dark</span>
+        </button>
+
+        <button id="authTopBtn" class="authTopBtn" type="button" aria-haspopup="dialog" aria-expanded="false">
+          <div class="avatar" id="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Z" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M4.5 20c1.6-4.2 13.4-4.2 15 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="authLabel" id="authLabel">Sign up / Login</div>
+        </button>
+      </div>
+
+      <div id="authDropdown" class="authDropdown" role="dialog" aria-label="Account">
+        <div class="tabs">
+          <button class="tabBtn active" id="tabSignup" type="button">Sign up</button>
+          <button class="tabBtn" id="tabLogin" type="button">Login</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div id="signupPane">
+          <div class="field">
+            <label for="suEmail">Email</label>
+            <input id="suEmail" type="email" placeholder="name@company.com" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="suPass">Password</label>
+            <input id="suPass" type="password" placeholder="Create a password" autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="suPass2">Confirm Password</label>
+            <input id="suPass2" type="password" placeholder="Repeat password" autocomplete="new-password" />
+          </div>
+          <div class="authActionsRow">
+            <button class="primary" id="signupBtn" type="button">Create Account</button>
+            <button id="closeAuth1" type="button">Close</button>
+          </div>
+          <div class="authMsg" id="signupMsg"></div>
+        </div>
+
+        <div id="loginPane" style="display:none;">
+          <div class="field">
+            <label for="liEmail">Email</label>
+            <input id="liEmail" type="email" placeholder="name@company.com" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="liPass">Password</label>
+            <input id="liPass" type="password" placeholder="Your password" autocomplete="current-password" />
+          </div>
+          <div class="authActionsRow">
+            <button class="primary" id="loginBtn" type="button">Login</button>
+            <button id="logoutBtn" type="button" style="display:none;">Logout</button>
+            <button id="closeAuth2" type="button">Close</button>
+          </div>
+          <div class="authMsg" id="loginMsg"></div>
+        </div>
+
+        <div class="small" style="margin-top:10px;">
+          Stored locally in this browser. No email verification.
+        </div>
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="headerRow">
+        <div class="headerIcon" aria-hidden="true" title="Data Cleaning">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M3 21h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M7 21l5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M12 16l7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M16 3l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M6.5 19.5c1.7 1.7 4.3 1.7 6 0l-1.5-1.5c-.9.9-2.1.9-3 0L6.5 19.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1>FixMyData Adept</h1>
+      </div>
+
+      <p>
+        Load a CSV/TXT or paste text. Cleans names + phone numbers, formats Kenya to <span>+254XXXXXXXXX</span>,
+        removes duplicates, and exports CSV.
+      </p>
+
+      <div class="card">
+        <div class="row">
+          <button class="primary" id="loadBtn" type="button">Load File</button>
+          <input id="file" type="file" accept=".csv,.txt,text/csv,text/plain" />
+
+          <button id="cleanBtn" type="button" disabled>Clean & De-duplicate</button>
+          <button id="downloadBtn" type="button" disabled>Download Clean CSV</button>
+          <button id="clearBtn" type="button">Clear</button>
+
+          <span class="muted">
+            Accepted: CSV with headers (e.g. <span class="pill">Name,Phone</span>) or any text lines.
+          </span>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <div class="muted">Input</div>
+            <textarea id="input" placeholder="Example:
+Jane Doe, 0712 345 678
++254 700-123-456, john   smith
+0722123456 Mary Wanjiku
++255712345678 John Tanzania"></textarea>
+
+            <div class="substats">
+              <h3><span class="dot"></span> Input Statistics</h3>
+              <div class="kpis">
+                <div class="kpi">
+                  <div class="label">Rows detected</div>
+                  <div class="value" id="sRows">0</div>
+                  <div class="note">Non-empty lines/records.</div>
+                </div>
+                <div class="kpi">
+                  <div class="label">Kenya-like numbers</div>
+                  <div class="value" id="sKenya">0</div>
+                  <div class="note">Detected KE patterns (+254 / 07 / 01).</div>
+                </div>
+                <div class="kpi">
+                  <div class="label">Data completeness score</div>
+                  <div class="value" id="sComplete">0%</div>
+                  <div class="note">Filled cells ÷ required cells (Name + Phone) × 100.</div>
+                </div>
+                <div class="kpi">
+                  <div class="label">Missing name</div>
+                  <div class="value" id="sNoName">0</div>
+                  <div class="note">Name not confidently detected.</div>
+                </div>
+                <div class="kpi">
+                  <div class="label">Missing phone</div>
+                  <div class="value" id="sNoPhone">0</div>
+                  <div class="note">Could not detect enough digits.</div>
+                </div>
+                <div class="kpi">
+                  <div class="label">Quality score</div>
+                  <div class="value" id="sAI">—</div>
+                  <div class="note" id="sAIText">Smart heuristic score (offline).</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="muted">Output Preview</div>
+
+            <div class="stats">
+              <div class="stat">Loaded<span class="statValue" id="stLoaded">0</span></div>
+              <div class="stat">Valid Phones<span class="statValue" id="stValid">0</span></div>
+              <div class="stat">Duplicates Removed<span class="statValue" id="stDup2">0</span></div>
+              <div class="stat">Final Rows<span class="statValue" id="stFinal">0</span></div>
+            </div>
+
+            <div class="tableWrap">
+              <table id="table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th class="nameCol">Name (clean)</th>
+                    <th class="phoneCol">Phone (clean)</th>
+                    <th class="countryCol">Country</th>
+                    <th>Status</th>
+                    <th>Original</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody">
+                  <tr><td colspan="6" class="muted">No data yet. Load a file or paste text, then click “Clean & De-duplicate”.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="footer">
+              <div class="small">Deduping rule: same cleaned phone number → only the first kept.</div>
+              <div class="small">Kenya rule: +254 / 07 / 01 → output <span>+254XXXXXXXXX</span>.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  const app = $("app");
+  const themeBtn = $("themeBtn");
+  const themeIcon = $("themeIcon");
+  const themeText = $("themeText");
+  const THEME_KEY = "fmdAdept_theme_fullblack_v1";
+
+  function setTheme(theme){
+    app.setAttribute("data-theme", theme);
+    document.documentElement.setAttribute("data-theme", theme);
+    const isDark = theme === "dark";
+    themeIcon.textContent = isDark ? "☀️" : "🌙";
+    themeText.textContent = isDark ? "Light" : "Dark";
+    localStorage.setItem(THEME_KEY, theme);
+  }
+  function initTheme(){
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return setTheme(saved);
+    setTheme("light");
+  }
+  themeBtn.addEventListener("click", () => {
+    const current = app.getAttribute("data-theme") || "light";
+    setTheme(current === "light" ? "dark" : "light");
+  });
+
+  const fileInput = $("file");
+  const loadBtn = $("loadBtn");
+  const cleanBtn = $("cleanBtn");
+  const downloadBtn = $("downloadBtn");
+  const clearBtn = $("clearBtn");
+  const input = $("input");
+  const tbody = $("tbody");
+
+  let lastCleaned = [];
+
+  function normalizeSpaces(str) { return (str ?? "").replace(/\s+/g, " ").trim(); }
+  function escapeHTML(s) {
+    return String(s ?? "")
+      .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+  }
+
+  function toProperCaseName(name) {
+    name = normalizeSpaces(name);
+    if (!name) return "";
+    const words = name.toLowerCase().split(" ").filter(Boolean).map(w => {
+      return w.split("-").map(part =>
+        part.split("'").map(seg => seg ? seg[0].toUpperCase() + seg.slice(1) : seg).join("'")
+      ).join("-");
+    });
+    return words.join(" ");
+  }
+
+  // --- Country detection + cleaning ---
+  // Kenya special: +254, 254, 07, 01, 7xxxxxxxx, 1xxxxxxxx => normalize to +254 + last9
+  function cleanPhoneWithCountry(raw) {
+    const original = String(raw ?? "").trim();
+    const hasPlus = original.startsWith("+");
+    const digits = original.replace(/\D/g, "");
+
+    if (!digits) return { phone: "", ok: false, reason: "No digits", country: "Unknown" };
+
+    // detect likely KE patterns
+    const isKenya =
+      original.startsWith("+254") ||
+      digits.startsWith("254") ||
+      original.startsWith("07") ||
+      original.startsWith("01") ||
+      digits.length === 9 && (digits.startsWith("7") || digits.startsWith("1")) ||
+      (digits.length >= 10 && (digits.slice(-10).startsWith("07") || digits.slice(-10).startsWith("01")));
+
+    if (isKenya) {
+      if (digits.length < 9) return { phone: "", ok: false, reason: "Too short", country: "Kenya" };
+      const last9 = digits.slice(-9);
+      return { phone: "+254" + last9, ok: true, reason: "OK", country: "Kenya" };
+    }
+
+    // Non-Kenya:
+    // If number includes + or starts with 00, we try to keep it as E.164-ish: +<digits>
+    // If it's local without country code, we flag as unknown/invalid for now.
+    if (hasPlus) {
+      return { phone: "+" + digits, ok: digits.length >= 10, reason: digits.length >= 10 ? "OK" : "Too short", country: detectCountryFromCode(digits) };
+    }
+    if (digits.startsWith("00") && digits.length > 4) {
+      const d = digits.slice(2);
+      return { phone: "+" + d, ok: d.length >= 10, reason: d.length >= 10 ? "OK" : "Too short", country: detectCountryFromCode(d) };
+    }
+
+    // Looks like non-KE local (no country code)
+    return { phone: digits, ok: false, reason: "Missing country code", country: "Unknown" };
+  }
+
+  // Basic country detection (expandable). We detect by calling code prefix.
+  function detectCountryFromCode(digitsNoPlus) {
+    const d = String(digitsNoPlus || "");
+    const codes = [
+      { code: "254", name: "Kenya" },
+      { code: "255", name: "Tanzania" },
+      { code: "256", name: "Uganda" },
+      { code: "250", name: "Rwanda" },
+      { code: "257", name: "Burundi" },
+      { code: "251", name: "Ethiopia" },
+      { code: "252", name: "Somalia" },
+      { code: "253", name: "Djibouti" },
+      { code: "1",   name: "USA/Canada" },
+      { code: "44",  name: "UK" },
+      { code: "91",  name: "India" },
+      { code: "971", name: "UAE" },
+      { code: "27",  name: "South Africa" },
+      { code: "49",  name: "Germany" },
+      { code: "33",  name: "France" },
+    ];
+    // choose longest prefix match
+    let best = null;
+    for (const c of codes) {
+      if (d.startsWith(c.code)) {
+        if (!best || c.code.length > best.code.length) best = c;
+      }
+    }
+    return best ? best.name : "Unknown";
+  }
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (ch === '"') {
+        if (inQuotes && next === '"') { cur += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if (ch === "," && !inQuotes) {
+        row.push(cur); cur = "";
+      } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+        if (ch === "\r" && next === "\n") i++;
+        row.push(cur); cur = "";
+        if (row.some(cell => cell.trim().length > 0)) rows.push(row);
+        row = [];
+      } else cur += ch;
+    }
+    row.push(cur);
+    if (row.some(cell => cell.trim().length > 0)) rows.push(row);
+    return rows;
+  }
+
+  function detectColumns(headers) {
+    const h = headers.map(x => normalizeSpaces(x).toLowerCase());
+    const findAny = (cands) => h.findIndex(v => cands.some(c => v === c || v.includes(c)));
+    return {
+      phoneIdx: findAny(["phone", "mobile", "msisdn", "tel", "telephone", "number", "contact"]),
+      nameIdx:  findAny(["name", "full name", "customer", "contact name", "person"]),
+    };
+  }
+
+  function tryParseLines(text) {
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    return lines.map(line => {
+      let name = "", phone = "";
+      if (line.includes(",")) {
+        const parts = line.split(",").map(p => p.trim()).filter(Boolean);
+        if (parts.length >= 2) {
+          const d0 = parts[0].replace(/\D/g, "").length;
+          const d1 = parts[1].replace(/\D/g, "").length;
+          if (d0 >= d1) { phone = parts[0]; name = parts.slice(1).join(", "); }
+          else { name = parts[0]; phone = parts.slice(1).join(", "); }
+        } else name = line;
+      } else {
+        const digitCount = line.replace(/\D/g, "").length;
+        if (digitCount >= 7) {
+          if (/^[+\d]/.test(line)) {
+            const m = line.match(/^([+\d\s().-]+)\s*(.*)$/);
+            phone = m ? m[1] : line;
+            name  = m ? m[2] : "";
+          } else {
+            const idx = line.search(/\d/);
+            name = idx > 0 ? line.slice(0, idx).trim() : line;
+            phone = idx > 0 ? line.slice(idx).trim() : "";
+          }
+        } else name = line;
+      }
+      return { name, phone, originalLine: line };
+    });
+  }
+
+  function renderTable(rows) {
+    tbody.innerHTML = "";
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="6" class="muted">No rows to show.</td></tr>`;
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    rows.slice(0, 5000).forEach((r, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td class="nameCol">${escapeHTML(r.name)}</td>
+        <td class="phoneCol">${escapeHTML(r.phone)}</td>
+        <td class="countryCol">${escapeHTML(r.country || "Unknown")}</td>
+        <td><span class="pill ${r.ok ? "ok" : "bad"}">${escapeHTML(r.ok ? "OK" : ("BAD: " + (r.reason || "Invalid")))}</span></td>
+        <td class="muted">${escapeHTML(r.originalLine || "")}</td>
+      `;
+      frag.appendChild(tr);
+    });
+    tbody.appendChild(frag);
+  }
+
+  function toCSV(rows) {
+    const header = ["Name","Phone","Country"].join(",");
+    const lines = rows.map(r => `${csvCell(r.name)},${csvCell(r.phone)},${csvCell(r.country)}`);
+    return [header, ...lines].join("\n");
+    function csvCell(val) {
+      const s = String(val ?? "");
+      if (/[",\n\r]/.test(s)) return `"${s.replaceAll('"','""')}"`;
+      return s;
+    }
+  }
+
+  function download(filename, content, mime="text/csv;charset=utf-8") {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function updateStats(loaded, valid, dup, finalRows) {
+    $("stLoaded").textContent = String(loaded);
+    $("stValid").textContent  = String(valid);
+    $("stDup2").textContent   = String(dup);
+    $("stFinal").textContent  = String(finalRows);
+  }
+
+  const sRows = $("sRows");
+  const sKenya = $("sKenya");
+  const sComplete = $("sComplete");
+  const sNoName = $("sNoName");
+  const sNoPhone = $("sNoPhone");
+  const sAI = $("sAI");
+  const sAIText = $("sAIText");
+
+  function isKenyaLike(rawPhone) {
+    const s = String(rawPhone ?? "").trim();
+    const digits = s.replace(/\D/g,"");
+    return s.startsWith("+254") || digits.startsWith("254") || s.startsWith("07") || s.startsWith("01");
+  }
+
+  function computeInputStats() {
+    const text = input.value || "";
+    const trimmed = text.trim();
+    if (!trimmed) {
+      sRows.textContent = "0";
+      sKenya.textContent = "0";
+      sComplete.textContent = "0%";
+      sNoName.textContent = "0";
+      sNoPhone.textContent = "0";
+      sAI.textContent = "—";
+      sAIText.textContent = "Smart heuristic score (offline).";
+      return;
+    }
+    let rawRows = [];
+    let usedCSV = false;
+    const firstLine = trimmed.split(/\r?\n/)[0] || "";
+    if (firstLine.includes(",") && trimmed.includes("\n")) {
+      const parsed = parseCSV(trimmed);
+      if (parsed.length >= 1 && parsed[0].length >= 2) {
+        usedCSV = true;
+        const headers = parsed[0];
+        const { nameIdx, phoneIdx } = detectColumns(headers);
+        const nIdx = nameIdx >= 0 ? nameIdx : 0;
+        const pIdx = phoneIdx >= 0 ? phoneIdx : 1;
+        for (let i = 1; i < parsed.length; i++) {
+          const row = parsed[i];
+          rawRows.push({ name: row[nIdx] ?? "", phone: row[pIdx] ?? "", originalLine: row.join(", ") });
+        }
+      }
+    }
+    if (!usedCSV) rawRows = tryParseLines(trimmed);
+
+    let kenyaLike = 0, missingName = 0, missingPhone = 0;
+    let filledCells = 0;
+    const requiredCells = rawRows.length * 2;
+
+    for (const r of rawRows) {
+      const nameClean = normalizeSpaces(r.name);
+      const hasName = !!nameClean && nameClean.length >= 2;
+      if (!hasName) missingName++; else filledCells += 1;
+
+      const phoneRes = cleanPhoneWithCountry(r.phone);
+      const hasPhone = phoneRes.ok;
+      if (!hasPhone) missingPhone++; else filledCells += 1;
+
+      if (isKenyaLike(r.phone)) kenyaLike++;
+    }
+
+    const completeness = requiredCells === 0 ? 0 : Math.round((filledCells / requiredCells) * 100);
+
+    sRows.textContent = String(rawRows.length);
+    sKenya.textContent = String(kenyaLike);
+    sComplete.textContent = completeness + "%";
+    sNoName.textContent = String(missingName);
+    sNoPhone.textContent = String(missingPhone);
+
+    const quality = rawRows.length === 0 ? 0 : Math.round(((rawRows.length - missingPhone) / rawRows.length) * 100);
+    sAI.textContent = quality + "%";
+    const suggestions = [];
+    if (missingPhone) suggestions.push("Some rows are missing/invalid phones.");
+    if (missingName) suggestions.push("Some rows are missing names.");
+    if (usedCSV) suggestions.push("CSV detected; columns auto-selected.");
+    sAIText.textContent = suggestions.join(" ") || "Looks good.";
+  }
+
+  /* --- Auth --- */
+  const authTopBtn = $("authTopBtn");
+  const authDropdown = $("authDropdown");
+  const avatar = $("avatar");
+  const authLabel = $("authLabel");
+
+  const tabSignup = $("tabSignup");
+  const tabLogin = $("tabLogin");
+  const signupPane = $("signupPane");
+  const loginPane = $("loginPane");
+
+  const suEmail = $("suEmail");
+  const suPass = $("suPass");
+  const suPass2 = $("suPass2");
+  const signupBtn = $("signupBtn");
+  const signupMsg = $("signupMsg");
+
+  const liEmail = $("liEmail");
+  const liPass = $("liPass");
+  const loginBtn = $("loginBtn");
+  const logoutBtn = $("logoutBtn");
+  const loginMsg = $("loginMsg");
+
+  const closeAuth1 = $("closeAuth1");
+  const closeAuth2 = $("closeAuth2");
+
+  const USERS_KEY = "fmdAdept_users_v1";
+  const SESSION_KEY = "fmdAdept_session_v1";
+
+  function loadUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch { return {}; } }
+  function saveUsers(obj) { localStorage.setItem(USERS_KEY, JSON.stringify(obj)); }
+  function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; } }
+  function setSession(email) { localStorage.setItem(SESSION_KEY, JSON.stringify({ email })); }
+  function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
+  async function sha256Hex(text) {
+    const enc = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  function setAuthMessage(el, msg, kind) {
+    el.className = "authMsg" + (kind ? (" " + kind) : "");
+    el.textContent = msg || "";
+  }
+  function initialsFromEmail(email) {
+    const e = (email || "").trim();
+    if (!e) return "U";
+    const left = e.split("@")[0] || "";
+    const parts = left.split(/[._-]+/).filter(Boolean);
+    const a = (parts[0] || left)[0] || "U";
+    const b = (parts[1] || "")[0] || "";
+    return (a + b).toUpperCase();
+  }
+  function setAvatarDefaultIcon() {
+    avatar.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Z" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M4.5 20c1.6-4.2 13.4-4.2 15 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  function showSignup() {
+    tabSignup.classList.add("active");
+    tabLogin.classList.remove("active");
+    signupPane.style.display = "block";
+    loginPane.style.display = "none";
+    setAuthMessage(signupMsg, "", "");
+    setAuthMessage(loginMsg, "", "");
+  }
+  function showLogin() {
+    tabLogin.classList.add("active");
+    tabSignup.classList.remove("active");
+    loginPane.style.display = "block";
+    signupPane.style.display = "none";
+    setAuthMessage(signupMsg, "", "");
+    setAuthMessage(loginMsg, "", "");
+  }
+  function closeAuth() {
+    authDropdown.classList.remove("open");
+    authTopBtn.setAttribute("aria-expanded", "false");
+  }
+  function toggleAuth() {
+    const open = authDropdown.classList.toggle("open");
+    authTopBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  function refreshAuthTop() {
+    const sess = getSession();
+    if (sess?.email) {
+      avatar.textContent = initialsFromEmail(sess.email);
+      authLabel.textContent = "";
+      logoutBtn.style.display = "inline-block";
+    } else {
+      setAvatarDefaultIcon();
+      authLabel.textContent = "Sign up / Login";
+      logoutBtn.style.display = "none";
+    }
+  }
+  function isAuthed() { return !!getSession(); }
+  function setButtonsFromInput() {
+    const hasText = normalizeSpaces(input.value).length > 0;
+    cleanBtn.disabled = !(hasText && isAuthed());
+  }
+
+  authTopBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleAuth(); });
+  closeAuth1.addEventListener("click", closeAuth);
+  closeAuth2.addEventListener("click", closeAuth);
+  tabSignup.addEventListener("click", showSignup);
+  tabLogin.addEventListener("click", showLogin);
+
+  document.addEventListener("click", (e) => {
+    if (!authDropdown.classList.contains("open")) return;
+    const inside = authDropdown.contains(e.target) || authTopBtn.contains(e.target);
+    if (!inside) closeAuth();
+  });
+
+  signupBtn.addEventListener("click", async () => {
+    const email = normalizeSpaces(suEmail.value).toLowerCase();
+    const pass = suPass.value || "";
+    const pass2 = suPass2.value || "";
+
+    if (!email || !email.includes("@")) return setAuthMessage(signupMsg, "Enter a valid email.", "error");
+    if (pass.length < 6) return setAuthMessage(signupMsg, "Password must be at least 6 characters.", "error");
+    if (pass !== pass2) return setAuthMessage(signupMsg, "Passwords do not match.", "error");
+
+    const users = loadUsers();
+    if (users[email]) return setAuthMessage(signupMsg, "Account already exists. Please login.", "error");
+
+    users[email] = { hashHex: await sha256Hex(pass), createdAt: new Date().toISOString() };
+    saveUsers(users);
+
+    setSession(email);
+    setAuthMessage(signupMsg, "Account created. You are now logged in.", "ok");
+
+    refreshAuthTop();
+    setButtonsFromInput();
+    closeAuth();
+  });
+
+  loginBtn.addEventListener("click", async () => {
+    const email = normalizeSpaces(liEmail.value).toLowerCase();
+    const pass = liPass.value || "";
+
+    if (!email || !email.includes("@")) return setAuthMessage(loginMsg, "Enter a valid email.", "error");
+    if (!pass) return setAuthMessage(loginMsg, "Enter your password.", "error");
+
+    const users = loadUsers();
+    if (!users[email]) return setAuthMessage(loginMsg, "No account found. Please sign up.", "error");
+
+    const hashHex = await sha256Hex(pass);
+    if (hashHex !== users[email].hashHex) return setAuthMessage(loginMsg, "Incorrect password.", "error");
+
+    setSession(email);
+    setAuthMessage(loginMsg, "Logged in successfully.", "ok");
+
+    refreshAuthTop();
+    setButtonsFromInput();
+    closeAuth();
+  });
+
+  logoutBtn.addEventListener("click", () => {
+    clearSession();
+    refreshAuthTop();
+    setButtonsFromInput();
+    downloadBtn.disabled = true;
+    setAuthMessage(loginMsg, "Logged out.", "ok");
+  });
+
+  loadBtn.addEventListener("click", () => fileInput.click());
+
+  fileInput.addEventListener("change", async () => {
+    const f = fileInput.files?.[0];
+    if (!f) return;
+    input.value = await f.text();
+    computeInputStats();
+    setButtonsFromInput();
+    downloadBtn.disabled = true;
+    lastCleaned = [];
+    renderTable([]);
+    updateStats(0,0,0,0);
+  });
+
+  input.addEventListener("input", () => {
+    computeInputStats();
+    setButtonsFromInput();
+    downloadBtn.disabled = true;
+    lastCleaned = [];
+  });
+
+  clearBtn.addEventListener("click", () => {
+    input.value = "";
+    fileInput.value = "";
+    computeInputStats();
+    lastCleaned = [];
+    renderTable([]);
+    updateStats(0,0,0,0);
+    setButtonsFromInput();
+    downloadBtn.disabled = true;
+  });
+
+  cleanBtn.addEventListener("click", () => {
+    if (!isAuthed()) return;
+    const text = input.value || "";
+    const trimmed = text.trim();
+    if (!trimmed) return;
+
+    let rawRows = [];
+    let usedCSV = false;
+
+    const firstLine = trimmed.split(/\r?\n/)[0] || "";
+    if (firstLine.includes(",") && trimmed.includes("\n")) {
+      const parsed = parseCSV(trimmed);
+      if (parsed.length >= 1 && parsed[0].length >= 2) {
+        usedCSV = true;
+        const headers = parsed[0];
+        const { nameIdx, phoneIdx } = detectColumns(headers);
+        const nIdx = nameIdx >= 0 ? nameIdx : 0;
+        const pIdx = phoneIdx >= 0 ? phoneIdx : 1;
+
+        for (let i = 1; i < parsed.length; i++) {
+          const row = parsed[i];
+          rawRows.push({ name: row[nIdx] ?? "", phone: row[pIdx] ?? "", originalLine: row.join(", ") });
+        }
+      }
+    }
+    if (!usedCSV) rawRows = tryParseLines(trimmed);
+
+    const cleaned = rawRows.map(r => {
+      const cleanName = toProperCaseName(r.name);
+      const phoneRes = cleanPhoneWithCountry(r.phone);
+      return {
+        name: cleanName,
+        phone: phoneRes.phone,
+        ok: phoneRes.ok,
+        reason: phoneRes.reason,
+        country: phoneRes.country,
+        originalLine: r.originalLine || `${r.name ?? ""} ${r.phone ?? ""}`.trim()
+      };
+    });
+
+    // Dedup: same cleaned phone (only for ok phones)
+    const seen = new Set();
+    let dupCount = 0;
+    const deduped = [];
+    for (const r of cleaned) {
+      if (r.ok && r.phone) {
+        if (seen.has(r.phone)) { dupCount++; continue; }
+        seen.add(r.phone);
+      }
+      deduped.push(r);
+    }
+
+    // Export only valid phones (ok=true) like before, now includes country
+    lastCleaned = deduped.filter(r => r.ok).map(r => ({ name: r.name, phone: r.phone, country: r.country || "Unknown" }));
+
+    renderTable(deduped);
+
+    updateStats(cleaned.length, cleaned.filter(r => r.ok).length, dupCount, lastCleaned.length);
+    downloadBtn.disabled = lastCleaned.length === 0;
+  });
+
+  downloadBtn.addEventListener("click", () => {
+    if (!isAuthed()) return;
+    const csv = toCSV(lastCleaned);
+    const stamp = new Date().toISOString().slice(0,10);
+    download(`cleaned_contacts_${stamp}.csv`, csv);
+  });
+
+  initTheme();
+  refreshAuthTop();
+  showSignup();
+  setButtonsFromInput();
+  computeInputStats();
+})();
+</script>
+</body>
+</html>
